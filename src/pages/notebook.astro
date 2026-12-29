@@ -59,10 +59,23 @@ import snapshot from '../data/currents.json';
   const DID = 'did:plc:u7h3dstby64di67bxaotzxcz';
   const COLLECTION = 'is.currents.feed.save';
   const CELLS = 18;
+  // 3 columns x 6 rows of loosely overlapping slots, in % of the panel.
+  // Ratios vary so the pile reads like cut-out clippings, not a grid.
+  const RATIOS = ['3 / 4', '4 / 5', '1 / 1', '5 / 6', '3 / 4', '4 / 3'];
+  const SLOTS = Array.from({ length: CELLS }, (_, i) => {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    return {
+      left: [-8, 27, 62][col] - (row % 2 ? 0 : 4),
+      top: [-6, 11, 28, 45, 62, 80][row] - (col === 1 ? 2 : 0),
+      width: [42, 44, 42][col] + (row % 2 ? 3 : 0),
+    };
+  });
   const board = document.getElementById('board');
   const snapshot = JSON.parse(document.getElementById('currents-data').textContent || '[]');
   const local = new Set(snapshot);
-  const srcFor = (cid) => (local.has(cid) ? `/currents/${cid}.webp` : `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`);
+  const srcFor = (cid) => (local.has(cid) ? `/currents/${cid}-720.webp` : `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`);
+  const setFor = (cid) => (local.has(cid) ? `/currents/${cid}-480.webp 480w, /currents/${cid}-720.webp 720w` : null);
   let shown = '';
 
   const style = (el) => {
@@ -88,16 +101,25 @@ import snapshot from '../data/currents.json';
     board.replaceChildren(
       ...Array.from({ length: CELLS }, (_, i) => {
         const cid = deck[i % deck.length];
+        const slot = SLOTS[i];
+        const ratio = RATIOS[Math.floor(Math.random() * RATIOS.length)];
         const fig = document.createElement('figure');
         fig.className = 'clip';
         style(fig);
+        fig.style.left = `${slot.left}%`;
+        fig.style.top = `${slot.top}%`;
+        fig.style.width = `${slot.width}%`;
+        fig.style.aspectRatio = ratio;
         const img = new Image();
         img.alt = '';
-        img.width = 300;
-        img.height = 400;
         img.loading = 'lazy';
         img.decoding = 'async';
         img.fetchPriority = 'low';
+        const set = setFor(cid);
+        if (set) {
+          img.srcset = set;
+          img.sizes = '(max-width: 900px) 45vw, 22vw';
+        }
         img.src = srcFor(cid);
         fig.append(img);
         return fig;

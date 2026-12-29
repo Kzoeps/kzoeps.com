@@ -4,6 +4,13 @@ Personal site for kzoeps — Astro static site, markdown content, deployed on Ve
 
 ## Run
 
+To check performance, always run the built site — `pnpm dev` is not representative:
+
+```bash
+pnpm build && pnpm preview   # http://localhost:4321
+```
+
+
 ```bash
 pnpm install
 pnpm dev        # http://localhost:4321 (predev optimises images + snapshots Currents)
@@ -15,10 +22,10 @@ pnpm exec lhci autorun  # Lighthouse CI, expects a fresh dist/
 
 ## Lean by default
 
-- **Images**: originals live in `media/images/` (never served). `scripts/optimize-images.mjs` writes right-sized webp variants to `public/images/` plus `src/data/images.json`; `src/lib/rehypeFigures.mjs` turns markdown images into `<figure>` with `srcset`, `sizes`, `width`/`height` and a `<figcaption>`. Page art goes through `astro:assets` as AVIF with a `<link rel="preload" as="image">`.
-- **Currents**: `scripts/currents-cids.mjs` snapshots the save list at build time and copies each thumbnail (480px webp) into `public/currents/`, so the boards load from our origin. Pages still check the network after paint and fall back to `cdn.bsky.app` for saves newer than the build.
+- **Images**: originals live in `media/images/` (never served). `scripts/optimize-images.mjs` writes right-sized webp variants to `public/images/` plus `src/data/images.json`; `src/lib/rehypeFigures.mjs` turns markdown images into `<figure>` with `srcset`, `sizes`, `width`/`height` and a `<figcaption>`. Page art goes through `astro:assets` as AVIF (420/720/1080, quality ~37-42) with a `<link rel="preload" as="image">`; the Now art ships from the 1365×2048 original.
+- **Currents**: `scripts/currents-cids.mjs` snapshots the save list at build time and keeps two local thumb sizes per save (480 and 720 webp) in `public/currents/`, so the boards load from our origin with a `srcset` (mobile picks 480, desktop 720). Pages still check the network after paint and fall back to `cdn.bsky.app` for saves newer than the build. Notebook clippings keep their varied aspect ratios (loose absolute collage), the home board uses fixed ratios with 3:4 / 4:5 / 1:1 variety.
 - **Fonts**: only the three used faces ship, preloaded. No external JS; the two board scripts are inline.
-- **Budget**: `scripts/check-budget.mjs` (`postbuild`) fails the build if `dist/` exceeds 16 MB, any single asset exceeds 800 KB, or the site exceeds 60 HTML pages.
+- **Budget**: `scripts/check-budget.mjs` (`postbuild`) fails the build if `dist/` exceeds 22 MB, any single asset exceeds 800 KB, or the site exceeds 60 HTML pages.
 
 ## CI
 

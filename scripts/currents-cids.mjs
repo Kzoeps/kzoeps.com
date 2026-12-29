@@ -16,7 +16,7 @@ const DID = 'did:plc:u7h3dstby64di67bxaotzxcz';
 const COLLECTION = 'is.currents.feed.save';
 const OUT = 'src/data/currents.json';
 const THUMBS = 'public/currents';
-const THUMB_W = 480;
+const THUMB_WIDTHS = [480, 720];
 
 async function fetchJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
@@ -27,17 +27,19 @@ async function fetchJson(url) {
 const exists = (p) => access(p).then(() => true, () => false);
 
 async function fetchThumb(cid) {
-  const out = join(THUMBS, `${cid}.webp`);
-  if (await exists(out)) return true;
-  const tmp = `${out}.src`;
+  const outs = THUMB_WIDTHS.map((w) => join(THUMBS, `${cid}-${w}.webp`));
+  if ((await Promise.all(outs.map(exists))).every(Boolean)) return true;
+  const tmp = join(THUMBS, `${cid}.src`);
   try {
     // node's fetch can't reach cdn.bsky.app from every network; curl works
     const url = `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`;
     const { stdout } = await exec('curl', ['-sSL', '-m', '20', '-o', tmp, '-w', '%{http_code}', url]);
     if (stdout.trim() !== '200') throw new Error(`http ${stdout.trim()}`);
     const buf = await readFileBuf(tmp);
-    const webp = await sharp(buf).resize({ width: THUMB_W, withoutEnlargement: true }).webp({ quality: 62, effort: 4 }).toBuffer();
-    await writeFile(out, webp);
+    for (const [i, w] of THUMB_WIDTHS.entries()) {
+      const webp = await sharp(buf).resize({ width: w, withoutEnlargement: true }).webp({ quality: w <= 480 ? 64 : 60, effort: 4 }).toBuffer();
+      await writeFile(outs[i], webp);
+    }
     return true;
   } catch (err) {
     console.warn(`currents: thumb ${cid.slice(0, 12)}… failed (${err.message})`);

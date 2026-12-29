@@ -7,12 +7,12 @@ import Base from '../layouts/Base.astro';
 import Crumb from '../components/Crumb.astro';
 import Squiggle from '../components/Squiggle.astro';
 import '../styles/now.css';
-const artPreload = await getImage({ src: nowArt, widths: [420, 720], sizes: '(max-width: 900px) 100vw, 50vw', format: 'avif', quality: 42 });
+const artPreload = await getImage({ src: nowArt, widths: [420, 720, 1080], sizes: '(max-width: 900px) 100vw, 50vw', format: 'avif', quality: 42 });
 ---
 
 <Base preload={{ src: artPreload.src, srcSet: artPreload.srcSet.attribute, sizes: artPreload.options?.sizes }} title="what i'm up to">
   <div class="page">
-    <div class="side"><Image src={nowArt} alt="" widths={[420, 720]} sizes="(max-width: 900px) 100vw, 50vw" format="avif" quality={42} loading="eager" fetchpriority="high" /></div>
+    <div class="side"><Image src={nowArt} alt="" widths={[420, 720, 1080]} sizes="(max-width: 900px) 100vw, 50vw" format="avif" quality={42} loading="eager" fetchpriority="high" /></div>
     <main class="now pane">
       <Crumb href="/" label="home" />
       <h1>what i'm up to</h1>

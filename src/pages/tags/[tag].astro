@@ -29,12 +29,12 @@ export async function getStaticPaths() {
 const { name, posts } = Astro.props;
 const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 import '../../styles/pensieve.css';
-const artPreload = await getImage({ src: pensieveArt, widths: [420, 720], sizes: '(max-width: 900px) 100vw, 50vw', format: 'avif', quality: 42 });
+const artPreload = await getImage({ src: pensieveArt, widths: [420, 720, 1080], sizes: '(max-width: 900px) 100vw, 50vw', format: 'avif', quality: 37 });
 ---
 
 <Base preload={{ src: artPreload.src, srcSet: artPreload.srcSet.attribute, sizes: artPreload.options?.sizes }} title={`#${name}`} description={`Posts tagged #${name}`}>
   <div class="page">
-    <div class="side"><Image src={pensieveArt} alt="" widths={[420, 720]} sizes="(max-width: 900px) 100vw, 50vw" format="avif" quality={42} loading="eager" fetchpriority="high" /></div>
+    <div class="side"><Image src={pensieveArt} alt="" widths={[420, 720, 1080]} sizes="(max-width: 900px) 100vw, 50vw" format="avif" quality={37} loading="eager" fetchpriority="high" /></div>
     <main class="pensieve pane">
       <Crumb href="/pensieve/" label="pensieve" />
       <h1>#{name}</h1>

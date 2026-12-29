@@ -39,7 +39,8 @@ import snapshot from '../data/currents.json';
   const art = document.getElementById('art');
   const snapshot = JSON.parse(document.getElementById('currents-data').textContent || '[]');
   const local = new Set(snapshot);
-  const srcFor = (cid) => (local.has(cid) ? `/currents/${cid}.webp` : `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`);
+  const srcFor = (cid) => (local.has(cid) ? `/currents/${cid}-720.webp` : `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`);
+  const setFor = (cid) => (local.has(cid) ? `/currents/${cid}-480.webp 480w, /currents/${cid}-720.webp 720w` : null);
   let shown = '';
 
   const shuffle = (list) => {
@@ -76,6 +77,11 @@ import snapshot from '../data/currents.json';
           tile.loading = 'lazy';
           tile.decoding = 'async';
           tile.fetchPriority = 'low';
+          const set = setFor(cid);
+          if (set) {
+            tile.srcset = set;
+            tile.sizes = '(max-width: 900px) 50vw, 25vw';
+          }
           tile.src = srcFor(cid);
           track.append(tile);
         });
