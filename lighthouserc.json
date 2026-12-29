@@ -1,20 +1,21 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./dist",
       "numberOfRuns": 3,
       "url": [
-        "http://localhost/",
-        "http://localhost/pensieve/",
-        "http://localhost/pensieve/memorial-chorten/",
-        "http://localhost/now/",
-        "http://localhost/notebook/",
-        "http://localhost/namthar/",
-        "http://localhost/tags/t-city/"
+        "http://localhost:4321/",
+        "http://localhost:4321/pensieve/",
+        "http://localhost:4321/pensieve/memorial-chorten/",
+        "http://localhost:4321/now/",
+        "http://localhost:4321/notebook/",
+        "http://localhost:4321/namthar/",
+        "http://localhost:4321/tags/t-city/"
       ],
       "settings": {
         "chromeFlags": "--no-sandbox"
-      }
+      },
+      "startServerCommand": "node scripts/lhci-server.mjs",
+      "startServerReadyPattern": "listening on http://localhost:4321"
     },
     "assert": {
       "assertions": {

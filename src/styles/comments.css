@@ -1,0 +1,134 @@
+/* Comments under an article. Same paper-and-ink vocabulary as the rest of the
+   site: no boxes around comments, just names, dates, hairline rules. */
+.comments {
+  margin-top: 4.5rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.98rem;
+}
+.comments > h2 {
+  font: 400 0.95rem/1 Figtree, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  margin-bottom: 1.4rem;
+}
+.comments-empty,
+.comments-status {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.comment {
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.comment:first-child { padding-top: 0; }
+.comment .who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: baseline;
+  line-height: 1.4;
+}
+.comment .name { font-weight: 500; }
+.comment .when {
+  font-size: 0.82rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.comment .text {
+  margin-top: 0.3rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.comment .actions { margin-top: 0.4rem; }
+.comment .actions button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--soft);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(161, 58, 36, 0.55);
+}
+.comment .actions button:hover { color: var(--accent); }
+.comment .replies {
+  margin-top: 0.4rem;
+  margin-left: 1.1rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+}
+.comment .replies .comment { padding: 0.75rem 0; border-bottom: 0; }
+
+.comment-form {
+  margin-top: 1.8rem;
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+.comment-form .field {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  font-size: 0.82rem;
+  color: var(--soft);
+}
+.comment-form input,
+.comment-form textarea {
+  font: 300 0.98rem/1.6 Figtree, sans-serif;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+  resize: vertical;
+}
+.comment-form input:focus-visible,
+.comment-form textarea:focus-visible {
+  border-color: var(--accent);
+}
+.comment-form button[type='submit'] {
+  font: 400 0.92rem/1 Figtree, sans-serif;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+.comment-form button[type='submit']:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.comment-form button[type='submit']:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.replying {
+  width: 100%;
+  font-size: 0.85rem;
+  color: var(--soft);
+}
+.replying button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.status { margin: 0; min-height: 1.2em; }
+.status.error { color: var(--accent); }

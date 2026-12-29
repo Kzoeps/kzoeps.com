@@ -57,6 +57,26 @@ pnpm exec lhci autorun  # Lighthouse CI, expects a fresh dist/
 3. images from `cdn.bsky.app/img/feed_thumbnail/plain/{did}/{cid}@webp`
 
 New saves show up on the next page load. The CID list is cached in `localStorage` as an offline fallback.
+## Comments
+
+Anonymous comments with one level of replies (nested deeper if people keep replying), stored as
+[`com.kzoeps.comment`](/lexicons/com.kzoeps.comment.json) records in the owner's PDS repo.
+
+- `GET /api/comments?post=<slug>` — reads `com.atproto.repo.listRecords` from the PDS (public), filters by `post`, returns a reply tree.
+- `POST /api/comments` — `{ post, name, text, parent?, website? }`. Honeypot field `website`, 5/minute/IP best-effort limit, name ≤ 40 chars, text ≤ 1000 chars. Writes a record with `com.atproto.repo.createRecord` using an app password.
+- UI: `src/components/Comments.astro` + `src/styles/comments.css`, included at the bottom of every article. Text is rendered with `textContent` only.
+- Adapter: `astro.config.mjs` uses `@astrojs/vercel` when `VERCEL=1`, otherwise `@astrojs/node` so `pnpm build && pnpm preview` runs the API locally.
+
+### Setup (needed to post comments)
+
+1. Create an app password on the PDS account (Bluesky → Settings → App passwords).
+2. Set `ATPROTO_HANDLE` (e.g. `kzoeps.com`) and `ATPROTO_APP_PASSWORD` in Vercel env vars and, for local dev, in `.env` (see `.env.example`). Optional: `ATPROTO_DID`, `ATPROTO_PDS`.
+3. Until those exist `POST /api/comments` answers 503; reading still works.
+
+To moderate, delete the record from the PDS repo (e.g. with an atproto repo tool) — there is no hidden flag.
+
+For local UI work without real credentials: `node scripts/stub-pds.mjs 4999` and point `ATPROTO_PDS` at it (`ATPROTO_HANDLE`/`ATPROTO_APP_PASSWORD` can be anything). `scripts/lhci-server.mjs` does the same for Lighthouse CI.
+
 ## Deploy
 
 Vercel auto-detects Astro: build `pnpm build`, output `dist`. Domain: `https://www.kzoeps.com` (`site` in `astro.config.mjs`).

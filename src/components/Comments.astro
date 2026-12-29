@@ -1,0 +1,188 @@
+---
+import '../styles/comments.css';
+
+interface Props {
+  post: string;
+}
+const { post } = Astro.props;
+---
+
+<section class="comments" id="comments" data-post={post} aria-label="Comments">
+  <h2>comments</h2>
+  <div data-comments-list>
+    <p class="comments-empty">loading…</p>
+  </div>
+
+  <form class="comment-form" data-comment-form novalidate>
+    <p class="replying" data-replying hidden>
+      replying to <span data-reply-name></span> ·
+      <button type="button" data-cancel-reply>cancel</button>
+    </p>
+    <input type="hidden" name="parent" value="" />
+    <p class="hp" aria-hidden="true">
+      <label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+    </p>
+    <label class="field">
+      <span>name</span>
+      <input name="name" maxlength="40" required autocomplete="nickname" />
+    </label>
+    <label class="field">
+      <span>comment</span>
+      <textarea name="text" rows="3" maxlength="1000" required></textarea>
+    </label>
+    <button type="submit">post comment</button>
+    <p class="status" data-status role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<script>
+  // Anonymous comments, stored as com.kzoeps.comment records on the owner's PDS
+  // via /api/comments. Text is rendered with textContent only — never HTML.
+  type Comment = { rkey: string; name: string; text: string; createdAt: string; replies?: Comment[] };
+  type CommentData = { comments: Comment[]; count: number };
+
+  const root = document.getElementById('comments') as HTMLElement | null;
+  if (root) {
+    const post = root.dataset.post ?? '';
+    const listEl = root.querySelector('[data-comments-list]') as HTMLElement;
+    const form = root.querySelector('[data-comment-form]') as HTMLFormElement;
+    const statusEl = form.querySelector('[data-status]') as HTMLElement;
+    const replyBanner = form.querySelector('[data-replying]') as HTMLElement;
+    const replyName = form.querySelector('[data-reply-name]') as HTMLElement;
+    const cancelReply = form.querySelector('[data-cancel-reply]') as HTMLButtonElement;
+    const parentInput = form.querySelector('input[name="parent"]') as HTMLInputElement;
+    const submit = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+
+    const when = (iso: string) => {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+
+    const setStatus = (msg: string, isError = false) => {
+      statusEl.textContent = msg;
+      statusEl.classList.toggle('error', isError);
+    };
+
+    const clearReply = () => {
+      parentInput.value = '';
+      replyBanner.hidden = true;
+      replyName.textContent = '';
+    };
+
+    const startReply = (rkey: string, name: string) => {
+      parentInput.value = rkey;
+      replyName.textContent = name;
+      replyBanner.hidden = false;
+      (form.querySelector('textarea') as HTMLTextAreaElement).focus();
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    const renderComment = (c: Comment): HTMLElement => {
+      const wrap = document.createElement('div');
+      wrap.className = 'comment';
+      wrap.id = `c-${c.rkey}`;
+
+      const who = document.createElement('p');
+      who.className = 'who';
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = c.name;
+      const whenEl = document.createElement('span');
+      whenEl.className = 'when';
+      whenEl.textContent = when(c.createdAt);
+      who.append(name, whenEl);
+
+      const text = document.createElement('p');
+      text.className = 'text';
+      text.textContent = c.text;
+
+      const actions = document.createElement('p');
+      actions.className = 'actions';
+      const reply = document.createElement('button');
+      reply.type = 'button';
+      reply.textContent = 'reply';
+      reply.addEventListener('click', () => startReply(c.rkey, c.name));
+      actions.append(reply);
+
+      wrap.append(who, text, actions);
+
+      if (c.replies?.length) {
+        const replies = document.createElement('div');
+        replies.className = 'replies';
+        for (const r of c.replies) replies.append(renderComment(r));
+        wrap.append(replies);
+      }
+      return wrap;
+    };
+
+    const render = (data: CommentData) => {
+      listEl.replaceChildren();
+      if (!data.count) {
+        const p = document.createElement('p');
+        p.className = 'comments-empty';
+        p.textContent = 'no comments yet. leave the first one.';
+        listEl.append(p);
+        return;
+      }
+      for (const c of data.comments) listEl.append(renderComment(c));
+    };
+
+    let loading = false;
+    const load = async () => {
+      if (loading) return;
+      loading = true;
+      try {
+        const res = await fetch(`/api/comments?post=${encodeURIComponent(post)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        render(await res.json());
+      } catch {
+        listEl.replaceChildren();
+        const p = document.createElement('p');
+        p.className = 'comments-empty';
+        p.textContent = 'comments could not load right now.';
+        listEl.append(p);
+      } finally {
+        loading = false;
+      }
+    };
+
+    cancelReply.addEventListener('click', clearReply);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      if (!String(data.name).trim() || !String(data.text).trim()) {
+        setStatus('name and comment are both required.', true);
+        return;
+      }
+      submit.disabled = true;
+      setStatus('posting…');
+      try {
+        const res = await fetch('/api/comments', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            post,
+            name: data.name,
+            text: data.text,
+            parent: data.parent || undefined,
+            website: data.website || '',
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+        form.reset();
+        clearReply();
+        setStatus('posted.');
+        await load();
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : 'could not post that.', true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    load();
+  }
+</script>
