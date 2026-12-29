@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Crumb from '../../components/Crumb.astro';
+import Squiggle from '../../components/Squiggle.astro';
+
+const posts = (await getCollection('pensieve')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+import '../../styles/pensieve.css';
+---
+
+<Base title="pensieve" description="journey to the subconsciousness">
+  <div class="page">
+    <div class="side"><img src="/images/pensieve.webp" alt="" /></div>
+    <div class="pensieve pane">
+      <Crumb href="/" label="home" />
+      <h1>pensieve</h1>
+      <Squiggle />
+      <p class="about">pensieve is where i dump the stuff i don't want to forget. things i noticed about bhutan, books i'm still chewing on, arguments i had with myself at 2am. i write it mostly for me, so it's not polished. read if you want.</p>
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <a href={`/pensieve/${post.id}/`}>
+              <span class="t">{post.data.title}</span>
+              {post.data.summary && <span class="s">{post.data.summary}</span>}
+            </a>
+            <time datetime={post.data.date.toISOString().slice(0, 10)}>{fmt.format(post.data.date)}</time>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</Base>

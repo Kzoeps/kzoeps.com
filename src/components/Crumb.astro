@@ -1,0 +1,9 @@
+---
+interface Props {
+  href: string;
+  label: string;
+}
+const { href, label } = Astro.props;
+---
+
+<p class="crumb"><a href={href}>← {label}</a></p>

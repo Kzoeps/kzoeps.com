@@ -1,0 +1,30 @@
+/* Two slow drifts of mist behind everything, so the page never sits still —
+   the same paper as the rest of the site, just breathing. */
+body::before,body::after{content:"";position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(70px)}
+body::before{width:72vw;height:72vw;left:-22vw;top:-18vw;background:radial-gradient(circle,rgba(255,252,244,.75),transparent 62%);animation:drift-a 54s ease-in-out infinite alternate}
+body::after{width:64vw;height:64vw;right:-26vw;bottom:-22vw;background:radial-gradient(circle,rgba(201,197,184,.85),transparent 62%);animation:drift-b 71s ease-in-out infinite alternate}
+@keyframes drift-a{from{transform:translate(0,0) scale(1)}to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes drift-b{from{transform:translate(0,0) scale(1)}to{transform:translate(-8vw,-6vh) scale(1.16)}}
+
+.wrap{position:relative;z-index:1;max-width:48rem;margin:0 auto;padding:2.25rem 1.5rem 9rem}
+.sub{margin-top:.4rem;font-size:1.02rem;font-style:italic;color:var(--soft)}
+.intro{max-width:36rem;margin-top:2rem;font-size:1rem;line-height:1.7;color:var(--soft)}
+
+/* Each dream is a wisp: indented off the column, no borders, half-remembered.
+   It sharpens when you come to it and softens again when you move on. */
+.dreams{margin-top:5rem}
+.dream{position:relative;margin:0 0 2.6rem var(--i);max-width:var(--w);font-size:1rem;line-height:1.85;
+  opacity:0;filter:blur(7px);transform:translateY(10px);
+  transition:opacity 1.6s ease var(--d),filter 1.6s ease var(--d),transform 1.6s ease var(--d)}
+.dream.seen{opacity:var(--o);filter:blur(var(--b));transform:none}
+.dream::before{content:"";position:absolute;left:-1rem;top:.85em;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.35}
+.dream:hover{opacity:1!important;filter:blur(0)!important;transition-delay:0s;cursor:default}
+.dream:hover::before{opacity:.9}
+@media (prefers-reduced-motion:reduce){
+  body::before,body::after{animation:none}
+  .dream{opacity:var(--o);filter:blur(var(--b));transform:none;transition:none}
+}
+@media (max-width:640px){
+  .dream{margin-left:0;margin-bottom:2.2rem;max-width:100%;font-size:1.02rem}
+  .dream::before{left:-.85rem}
+}

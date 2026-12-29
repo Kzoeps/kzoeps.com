@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
+import Squiggle from '../components/Squiggle.astro';
+import dreams from '../data/namthar.json';
+
+// Each fragment gets its own indent, width, opacity and softness, fixed at build
+// time so the page looks dropped rather than generated.
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const widths = ['34rem', '38rem', '42rem', '45rem'];
+const indents = ['0%', '0%', '0%', '4%', '7%', '11%'];
+const blur = ['0px', '0px', '0.3px', '0.3px', '0.5px'];
+const styled = dreams.map((text, i) => {
+  const indent = indents[Math.floor(rnd() * indents.length)];
+  const width = widths[Math.floor(rnd() * widths.length)];
+  const opacity = (0.62 + rnd() * 0.33).toFixed(2);
+  const softness = blur[Math.floor(rnd() * blur.length)];
+  return { text, indent, width, opacity, softness, delay: (i * 0.13).toFixed(2) };
+});
+import '../styles/namthar.css';
+---
+
+<Base title="namthar" description="journey to the subconsciousness">
+  <div class="wrap">
+    <Crumb href="/" label="home" />
+    <h1>namthar</h1>
+    <Squiggle />
+    <p class="sub">journey to the subconsciousness</p>
+    <p class="intro">dreams i remembered long enough to write down before they left. no dates, no order — they arrive when they want, so i keep them like this.</p>
+
+    <div class="dreams">
+      {styled.map((d) => (
+        <p
+          class="dream"
+          style={`--i:${d.indent};--w:${d.width};--o:${d.opacity};--b:${d.softness};--d:${d.delay}s`}
+        >{d.text}</p>
+      ))}
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Sharpened as they scroll into view, softened again once they leave.
+  const dreams = document.querySelectorAll('.dream');
+  if (!('IntersectionObserver' in window)) {
+    dreams.forEach((d) => d.classList.add('seen'));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle('seen', e.isIntersecting);
+      },
+      { rootMargin: '-8% 0px -8% 0px' },
+    );
+    dreams.forEach((d) => io.observe(d));
+  }
+</script>

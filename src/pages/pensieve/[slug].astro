@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Crumb from '../../components/Crumb.astro';
+import Squiggle from '../../components/Squiggle.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('pensieve');
+  const sorted = [...posts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return sorted.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      // newest first: index i-1 is newer, i+1 is older
+      newer: sorted[i - 1] ?? null,
+      older: sorted[i + 1] ?? null,
+    },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+// rough reading time from the markdown body
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const readingTime = Math.max(1, Math.round(words / 220));
+const date = post.data.date;
+const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+import '../../styles/article.css';
+---
+
+<Base title={post.data.title} description={post.data.description ?? post.data.summary}>
+  <Crumb href="/pensieve/" label="pensieve" />
+  <article class="post">
+    <h1>{post.data.title}</h1>
+    <Squiggle />
+    {post.data.summary && <p class="lede">{post.data.summary}</p>}
+    <p class="meta">
+      <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>
+      {post.data.readTime && <><span aria-hidden="true">·</span><span>{readingTime} min read</span></>}
+      {post.data.tags?.length ? (
+        <span class="tags">
+          {post.data.tags.map((tag) => (
+            <a href={`/tags/${tag.toLowerCase().replace(/\s+/g, '-')}/`}>#{tag}</a>
+          ))}
+        </span>
+      ) : null}
+    </p>
+    <div class="body">
+      <Content />
+    </div>
+    {(older || newer) && (
+      <nav class="siblings" aria-label="More posts">
+        {older && <a class="prev" href={`/pensieve/${older.id}/`}>← {older.data.title}</a>}
+        {newer && <a class="next" href={`/pensieve/${newer.id}/`}>{newer.data.title} →</a>}
+      </nav>
+    )}
+  </article>
+</Base>

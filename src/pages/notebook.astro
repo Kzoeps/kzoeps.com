@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
+import Squiggle from '../components/Squiggle.astro';
+import cards from '../data/notebook.json';
+
+// deterministic per-card jitter so the wall doesn't reshuffle between builds
+const seeded = (key) => {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+};
+const styled = cards.map((c) => {
+  const rnd = seeded(c.domain + c.title);
+  return {
+    ...c,
+    tilt: (rnd() * 2.3 - 1.15).toFixed(2),
+    size: (rnd() * 0.55 + 1.15).toFixed(2),
+    shift: (rnd() * 0.3 - 0.15).toFixed(2),
+  };
+});
+import '../styles/notebook.css';
+---
+
+<Base title="notebook">
+  <div class="page">
+    <div class="side" id="board" aria-hidden="true"></div>
+    <div class="wrap pane">
+      <Crumb href="/" label="home" />
+      <div class="head">
+        <h1>notebook</h1>
+      </div>
+      <Squiggle />
+      <p class="intro">things i find interesting or cool, clipped off the internet and left here so i don't lose them. people, sites, rabbit holes — no theme, whatever caught my eye.</p>
+
+      <section class="clippings">
+        {styled.map((c) => (
+          <article class="card" style={`--r:${c.tilt}deg;--s:${c.size}rem;--d:${c.shift}rem`}>
+            <p class="domain">{c.domain}</p>
+            <h2><a href={c.url}>{c.title} ↗</a></h2>
+            <p class="note" set:html={c.note} />
+          </article>
+        ))}
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // The board reads your Currents saves straight off the network: DID -> PDS from
+  // plc.directory, is.currents.feed.save records from the PDS, image thumbs from
+  // Bluesky's CDN. A reload picks 18 new ones and re-drops them at new angles.
+  const DID = 'did:plc:u7h3dstby64di67bxaotzxcz';
+  const COLLECTION = 'is.currents.feed.save';
+  const CELLS = 18;
+  const CACHE_KEY = 'currents-cids-v1';
+  const board = document.getElementById('board');
+
+  const style = (el) => {
+    const r = (a, b) => (Math.random() * (b - a) + a).toFixed(2);
+    el.style.setProperty('--r', `${r(-5.5, 5.5)}deg`);
+    el.style.setProperty('--s', (Math.random() * 0.24 + 1.18).toFixed(3));
+    el.style.setProperty('--x', `${r(-2.5, 2.5)}%`);
+    el.style.setProperty('--y', `${r(-2.5, 2.5)}%`);
+    el.style.setProperty('--z', String(Math.floor(Math.random() * 18) + 1));
+    el.style.setProperty('--tape', `${r(-6, 6)}deg`);
+  };
+
+  function draw(cids) {
+    if (!cids.length) return;
+    const deck = [...cids];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    board.replaceChildren(
+      ...Array.from({ length: CELLS }, (_, i) => {
+        const cid = deck[i % deck.length];
+        const fig = document.createElement('figure');
+        fig.className = 'clip';
+        style(fig);
+        const img = new Image();
+        img.src = `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`;
+        img.alt = '';
+        img.decoding = 'async';
+        fig.append(img);
+        return fig;
+      }),
+    );
+  }
+
+  async function pdsFor(did) {
+    const doc = await (await fetch(`https://plc.directory/${did}`)).json();
+    const svc = doc.service?.find((s) => s.id.endsWith('atproto_pds'));
+    if (!svc) throw new Error(`no atproto_pds in DID doc for ${did}`);
+    return svc.serviceEndpoint;
+  }
+
+  async function listCids() {
+    const pds = await pdsFor(DID);
+    const cids = [];
+    let cursor;
+    do {
+      const q = new URLSearchParams({ repo: DID, collection: COLLECTION, limit: '100', ...(cursor ? { cursor } : {}) });
+      const res = await fetch(`${pds}/xrpc/com.atproto.repo.listRecords?${q}`);
+      if (!res.ok) throw new Error(`listRecords ${res.status}`);
+      const page = await res.json();
+      for (const rec of page.records || []) {
+        const cid = rec.value?.content?.image?.ref?.$link;
+        if (cid) cids.push(cid);
+      }
+      cursor = page.cursor;
+    } while (cursor);
+    return cids;
+  }
+
+  (async () => {
+    try {
+      const cids = await listCids();
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cids));
+      } catch {}
+      draw(cids);
+    } catch (err) {
+      console.warn('notebook: falling back to cached Currents list —', err);
+      try {
+        draw(JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'));
+      } catch {}
+    }
+  })();
+</script>

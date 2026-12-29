@@ -1,0 +1,20 @@
+---
+// The projects page became "what i'm up to"; keep old links working.
+import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
+import Squiggle from '../components/Squiggle.astro';
+import '../styles/now.css';
+---
+
+<Base title="what i'm up to">
+  <meta http-equiv="refresh" content="0; url=/now/" />
+  <div class="page">
+    <div class="side"><img src="/images/now-1.webp" alt="" /></div>
+    <div class="now pane">
+      <Crumb href="/" label="home" />
+      <h1>what i'm up to</h1>
+      <Squiggle />
+      <p class="intro">this page moved. <a href="/now/">go here</a>.</p>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
+import Squiggle from '../components/Squiggle.astro';
+import '../styles/pensieve.css';
+---
+
+<Base title="not found">
+  <div class="page">
+    <div class="side"><img src="/images/pensieve.webp" alt="" /></div>
+    <div class="pensieve pane">
+      <Crumb href="/" label="home" />
+      <h1>lost?</h1>
+      <Squiggle />
+      <p class="about">this page isn't here. maybe it drifted off, or maybe it never existed. either way, go back <a href="/">home</a> or wander into the <a href="/pensieve/">pensieve</a>.</p>
+    </div>
+  </div>
+</Base>

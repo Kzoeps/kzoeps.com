@@ -1,0 +1,24 @@
+/* Left panel: a slow drift through the Currents saves, reshuffled on every reload. */
+.board{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;gap:.55rem;padding:0 .35rem;background:var(--paper-dim);
+  -webkit-mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
+.col{flex:1;min-width:0;overflow:hidden}
+.track{display:flex;flex-direction:column;gap:.55rem;animation:rise var(--dur,90s) linear infinite;will-change:transform}
+.board:hover .track{animation-play-state:paused}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.track img{display:block;width:100%;height:auto;border-radius:2px;background:var(--rule)}
+.single{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--paper-dim)}
+.single img{display:block;width:100%;height:100%;object-fit:cover;object-position:35% 60%}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* No crumb on this page, so leave the same room the crumb occupies elsewhere
+   (crumb line box 1.6rem + its 2.6rem gap) and the title lands on the same line. */
+main.home h1{margin-top:4.2rem;margin-bottom:1.6rem}
+p+p{margin-top:1rem}
+main p a{text-underline-offset:4px;text-decoration-color:rgba(184,67,43,.55)}
+main p a:hover{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:2.6rem}
+nav a{text-decoration:none}
+nav a:hover{color:var(--accent)}
+@media (max-width:900px){
+  .board,.single{position:static;height:62vh}
+}

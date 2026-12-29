@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Squiggle from '../components/Squiggle.astro';
+import '../styles/home.css';
+---
+
+<Base>
+  <div class="page">
+    <div id="art" aria-hidden="true"></div>
+    <main class="pane home">
+      <h1>kuzu kuzu wai!</h1>
+      <Squiggle />
+      <p>Zoepa is a 24-year-old software developer from Bhutan who is currently trying to find his footing as he graduates from college this May. Combined with a mix of laziness and a longing for home, he is moving back to try and find a life at home. Will he succeed or fail? We shall find out in the coming 2 years.</p>
+      <p>Aside from technology, he loves yapping about things he knows and doesn't, especially anything related to Bhutan. You can find him usually at mama's talking about Bhutan's economics, the future, and the music scene.</p>
+      <p>You can check out my blogs <a href="https://kzoeps.substack.com">here</a> or read some musings <a href="/pensieve/">here</a></p>
+      <nav aria-label="Main">
+        <a href="/pensieve/">pensieve</a>
+        <a href="/now/">now</a>
+        <a href="/namthar/">namthar</a>
+        <a href="https://posties.kzoeps.com/posties">posties</a>
+        <a href="https://posties.kzoeps.com/bop-stop">bop-stop</a>
+        <a href="/notebook/">notebook</a>
+      </nav>
+    </main>
+  </div>
+</Base>
+
+<script>
+  // The board reads your Currents saves straight off the network: DID -> PDS from
+  // plc.directory, is.currents.feed.save records from the PDS, image thumbs from
+  // Bluesky's CDN. A reload picks ten new ones and drifts them up in two columns.
+  const DID = 'did:plc:u7h3dstby64di67bxaotzxcz';
+  const COLLECTION = 'is.currents.feed.save';
+  const CACHE_KEY = 'currents-cids-v1';
+  const PER_COL = 5;
+  const art = document.getElementById('art');
+
+  const shuffle = (list) => {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+
+  function draw(cids) {
+    if (!cids.length) return;
+    art.className = 'board';
+    const picks = shuffle(cids).slice(0, PER_COL * 2);
+    art.replaceChildren(
+      ...[90, 130].map((seconds, c) => {
+        const col = document.createElement('div');
+        col.className = 'col';
+        const track = document.createElement('div');
+        track.className = 'track';
+        track.style.setProperty('--dur', `${seconds}s`);
+        track.style.animationDelay = `-${c * 11}s`;
+        const set = picks.slice(c * PER_COL, (c + 1) * PER_COL);
+        [...set, ...set].forEach((cid) => {
+          const img = new Image();
+          img.src = `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          track.append(img);
+        });
+        col.append(track);
+        return col;
+      }),
+    );
+  }
+
+  async function pdsFor(did) {
+    const doc = await (await fetch(`https://plc.directory/${did}`)).json();
+    const svc = doc.service?.find((s) => s.id.endsWith('atproto_pds'));
+    if (!svc) throw new Error(`no atproto_pds in DID doc for ${did}`);
+    return svc.serviceEndpoint;
+  }
+
+  async function listCids() {
+    const pds = await pdsFor(DID);
+    const cids = [];
+    let cursor;
+    do {
+      const q = new URLSearchParams({ repo: DID, collection: COLLECTION, limit: '100', ...(cursor ? { cursor } : {}) });
+      const res = await fetch(`${pds}/xrpc/com.atproto.repo.listRecords?${q}`);
+      if (!res.ok) throw new Error(`listRecords ${res.status}`);
+      const page = await res.json();
+      for (const rec of page.records || []) {
+        const cid = rec.value?.content?.image?.ref?.$link;
+        if (cid) cids.push(cid);
+      }
+      cursor = page.cursor;
+    } while (cursor);
+    return cids;
+  }
+
+  (async () => {
+    try {
+      const cids = await listCids();
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cids));
+      } catch {}
+      draw(cids);
+    } catch (err) {
+      console.warn('home: falling back to cached Currents list —', err);
+      try {
+        draw(JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'));
+      } catch {}
+    }
+  })();
+</script>

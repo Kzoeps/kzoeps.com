@@ -1,0 +1,21 @@
+.crumb{max-width:48rem;margin:0 auto 2.6rem;padding:2.25rem 1.5rem 0}
+
+/* article */
+.post{max-width:48rem;margin:0 auto;padding:0 1.5rem 8rem}
+.post h1{margin-bottom:1.1rem}
+.lede{font-size:1.08rem;line-height:1.6;color:var(--soft);margin-bottom:1.2rem}
+.meta{display:flex;flex-wrap:wrap;gap:.55rem;align-items:baseline;font-size:.9rem;color:var(--soft);font-variant-numeric:tabular-nums;margin-bottom:2.75rem}
+.meta a{text-decoration:none}
+.meta a:hover{color:var(--accent)}
+.body p{margin:1.15em 0}
+.body a{text-decoration-color:rgba(184,67,43,.55);text-underline-offset:4px}
+.body a:hover{color:var(--accent)}
+/* figures break out of the prose column, capped at 88vh so a portrait photo
+   can't become two screens tall; capping both dimensions keeps the ratio */
+.body figure{--bleed:min(76rem,calc(100vw - 2rem));width:var(--bleed);margin:2.75rem calc(50% - var(--bleed)/2)}
+.body figure img{display:block;width:auto;max-width:100%;max-height:88vh;height:auto;margin:0 auto;border-radius:2px;background:var(--paper-dim)}
+.body figure figcaption{max-width:34rem;margin:.9rem auto 0;font-size:.86rem;line-height:1.5;text-align:center;color:var(--soft)}
+.siblings{display:flex;justify-content:space-between;gap:2rem;margin-top:4.5rem;padding-top:1.6rem;border-top:1px solid var(--rule);font-size:.92rem}
+.siblings a{color:var(--soft);text-decoration:none}
+.siblings a:hover{color:var(--accent)}
+.siblings .next{margin-left:auto;text-align:right}

@@ -1,0 +1,65 @@
+/* Shared shell for the kzoeps.com prototypes: one paper, one ink, one accent,
+   one type scale, one crumb, one 50/50 split. Page-specific layout lives in
+   each file's own <style>, loaded after this. */
+
+@font-face { font-family: DM; src: url(/fonts/pair/dm-serif-display.woff2); }
+@font-face { font-family: Figtree; src: url(/fonts/pair/figtree.woff2); font-weight: 300 600; }
+@font-face { font-family: Figtree; src: url(/fonts/pair/figtree-italic.woff2); font-weight: 300 600; font-style: italic; }
+
+:root {
+  --paper: #dedbd0;
+  --paper-dim: #d6d3c7;
+  --card: #ebe7db;
+  --rule: #c9c5b8;
+  --ink: #2b2a24;
+  --soft: #6b6759;
+  --accent: #b8432b;
+  --display: DM, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--paper); }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 300 17px/1.78 Figtree, sans-serif;
+  overflow-x: hidden;
+}
+
+a { color: inherit; }
+
+::selection { background: rgba(184, 67, 43, 0.16); }
+
+:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+.crumb { font-size: 0.9rem; margin-bottom: 2.6rem; }
+.crumb a { color: var(--soft); text-decoration: none; }
+.crumb a:hover { color: var(--accent); }
+
+h1 {
+  font: 400 clamp(2.4rem, 6vw, 3.4rem) / 1.08 var(--display);
+  opacity: 0.8;
+  letter-spacing: -0.01em;
+}
+
+/* Pages with a side panel: half image / collage, half content. The panel is
+   sticky and clips its own overflow; the content column is padded and capped
+   so it centres itself in the remaining half on big screens. */
+.page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+
+.side { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--paper-dim); }
+.side > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+
+.pane { width: 100%; max-width: 46rem; margin: 0 auto; padding: 2.25rem 3rem 6rem; }
+
+@media (max-width: 900px) {
+  .page { grid-template-columns: 1fr; }
+  .side { position: static; height: 62vh; }
+  .pane { padding: 2.5rem 1.5rem 4rem; }
+}
+
+/* Hand-drawn accent line under every page title. */
+.squiggle { display: block; width: 9.5rem; height: 0.55rem; margin: -0.35rem 0 1.4rem; overflow: visible; }
+.squiggle path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; opacity: 0.75; }

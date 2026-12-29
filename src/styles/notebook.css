@@ -1,0 +1,35 @@
+/* Pinboard overrides the shared .side: 3 x 6 cells, each holding a clipping
+   scaled past its cell so the frames overlap and the panel underneath never shows. */
+.side{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+.clip{position:relative;z-index:var(--z);height:100%;margin:0;padding:7px;background:#f1ede1;border-radius:1px;
+  box-shadow:0 1px 1px rgba(43,42,36,.08),0 12px 22px -14px rgba(43,42,36,.5);
+  transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));
+  transition:transform .2s ease,box-shadow .2s ease,z-index 0s}
+.clip img{display:block;width:100%;height:100%;object-fit:cover}
+.clip::before{content:"";position:absolute;top:-.45rem;left:50%;width:4rem;height:1.2rem;
+  background:rgba(214,201,166,.82);transform:translateX(-50%) rotate(var(--tape,1.5deg));
+  box-shadow:0 1px 1px rgba(43,42,36,.12);z-index:2}
+.clip:hover{transform:translate(var(--x),var(--y)) rotate(0deg) scale(calc(var(--s) + .04));z-index:99;
+  box-shadow:0 1px 1px rgba(43,42,36,.08),0 20px 32px -16px rgba(43,42,36,.6)}
+@media (prefers-reduced-motion:reduce){.clip{transition:none}}
+
+.head{margin-bottom:1.2rem}
+.intro{max-width:32rem;font-size:1.05rem;line-height:1.65;color:var(--soft);margin-bottom:3.5rem}
+
+/* Cards, laid out like clippings dropped on a desk: masonry columns, a slight
+   tilt each, straightened on hover. */
+.clippings{columns:2;column-gap:1.4rem}
+.card{position:relative;break-inside:avoid;margin:0 0 1.4rem;padding:1.15rem 1.25rem 1.2rem;background:var(--card);border:1px solid var(--rule);border-radius:2px;
+  box-shadow:0 1px 0 rgba(43,42,36,.03),0 10px 18px -14px rgba(43,42,36,.35);
+  transform:rotate(var(--r));margin-top:var(--d);transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:rotate(0) translateY(-3px);box-shadow:0 1px 0 rgba(43,42,36,.03),0 16px 26px -16px rgba(43,42,36,.45)}
+.card .domain{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin-bottom:.35rem}
+.card h2{font:400 var(--s,1.35rem)/1.2 DM,serif;opacity:.85;margin-bottom:.45rem}
+.card h2 a{text-decoration:none}
+.card h2 a::after{content:"";position:absolute;inset:0}
+.card:hover h2{color:var(--accent)}
+.card .note{font-size:.95rem;line-height:1.6}
+.card .note a{position:relative;z-index:1;text-decoration-color:rgba(184,67,43,.55);text-underline-offset:3px}
+.card .note a:hover{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+@media (max-width:640px){.clippings{columns:1}}
