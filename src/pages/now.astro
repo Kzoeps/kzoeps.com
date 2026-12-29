@@ -1,14 +1,19 @@
 ---
+import { Image, getImage } from 'astro:assets';
+import nowArt from '../assets/ui/now-1.webp';
+import hypercerts from '../assets/ui/hypercerts.svg';
+import gainforest from '../assets/ui/gainforest.svg';
 import Base from '../layouts/Base.astro';
 import Crumb from '../components/Crumb.astro';
 import Squiggle from '../components/Squiggle.astro';
 import '../styles/now.css';
+const artPreload = await getImage({ src: nowArt, widths: [420, 720], sizes: '(max-width: 900px) 100vw, 50vw', format: 'avif', quality: 42 });
 ---
 
-<Base title="what i'm up to">
+<Base preload={{ src: artPreload.src, srcSet: artPreload.srcSet.attribute, sizes: artPreload.options?.sizes }} title="what i'm up to">
   <div class="page">
-    <div class="side"><img src="/images/now-1.webp" alt="" /></div>
-    <div class="now pane">
+    <div class="side"><Image src={nowArt} alt="" widths={[420, 720]} sizes="(max-width: 900px) 100vw, 50vw" format="avif" quality={42} loading="eager" fetchpriority="high" /></div>
+    <main class="now pane">
       <Crumb href="/" label="home" />
       <h1>what i'm up to</h1>
       <Squiggle />
@@ -17,14 +22,14 @@ import '../styles/now.css';
       <h2>right now</h2>
       <div class="role">
         <div>
-          <h3><img src="/images/hypercerts.svg" alt="" />Hypercerts</h3>
+          <h3><img src={hypercerts.src} width="18" height="18" alt="" />Hypercerts</h3>
           <p class="what">software engineer</p>
         </div>
         <p>i work on the atproto side of impact funding. lexicons, firehose indexing, relays — the plumbing that makes funding records land somewhere you can actually read them.</p>
       </div>
       <div class="role">
         <div>
-          <h3><img src="/images/gainforest.svg" alt="" />Gainforest</h3>
+          <h3><img src={gainforest.src} width="18" height="18" alt="" />Gainforest</h3>
           <p class="what">software engineer</p>
         </div>
         <p>same stack, different problem: biodiversity and conservation records on atproto instead of funding records.</p>
@@ -55,6 +60,6 @@ import '../styles/now.css';
           <a href="https://kongtsey.com"><span class="t">Kongtsey<span class="ext">↗</span></span><span class="s">bhutan's first online rcse prep site. 650+ users across 13 colleges. my first serious project and the code shows it.</span></a>
         </li>
       </ul>
-    </div>
+    </main>
   </div>
 </Base>

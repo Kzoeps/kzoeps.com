@@ -1,4 +1,6 @@
 ---
+import { Image, getImage } from 'astro:assets';
+import pensieveArt from '../../assets/ui/pensieve.webp';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Crumb from '../../components/Crumb.astro';
@@ -9,12 +11,13 @@ const posts = (await getCollection('pensieve')).sort(
 );
 const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 import '../../styles/pensieve.css';
+const artPreload = await getImage({ src: pensieveArt, widths: [420, 720], sizes: '(max-width: 900px) 100vw, 50vw', format: 'avif', quality: 42 });
 ---
 
-<Base title="pensieve" description="journey to the subconsciousness">
+<Base preload={{ src: artPreload.src, srcSet: artPreload.srcSet.attribute, sizes: artPreload.options?.sizes }} title="pensieve" description="journey to the subconsciousness">
   <div class="page">
-    <div class="side"><img src="/images/pensieve.webp" alt="" /></div>
-    <div class="pensieve pane">
+    <div class="side"><Image src={pensieveArt} alt="" widths={[420, 720]} sizes="(max-width: 900px) 100vw, 50vw" format="avif" quality={42} loading="eager" fetchpriority="high" /></div>
+    <main class="pensieve pane">
       <Crumb href="/" label="home" />
       <h1>pensieve</h1>
       <Squiggle />
@@ -30,6 +33,6 @@ import '../../styles/pensieve.css';
           </li>
         ))}
       </ul>
-    </div>
+    </main>
   </div>
 </Base>

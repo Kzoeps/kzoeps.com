@@ -1,0 +1,156 @@
+{
+ "/images/feed-api.png": {
+  "width": 1828,
+  "height": 784,
+  "base": "/images/feed-api-",
+  "widths": [
+   480,
+   800,
+   1200,
+   1828
+  ]
+ },
+ "/images/harris.jpeg": {
+  "width": 1536,
+  "height": 2048,
+  "base": "/images/harris-",
+  "widths": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "/images/koka.png": {
+  "width": 500,
+  "height": 500,
+  "base": "/images/koka-",
+  "widths": [
+   480,
+   500
+  ]
+ },
+ "/images/memorial-chorten/barrenland.jpg": {
+  "width": 3024,
+  "height": 4032,
+  "base": "/images/memorial-chorten/barrenland-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/memorial-chorten/manidungkor.jpg": {
+  "width": 3024,
+  "height": 4032,
+  "base": "/images/memorial-chorten/manidungkor-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/memorial-chorten/photography.jpg": {
+  "width": 3024,
+  "height": 4032,
+  "base": "/images/memorial-chorten/photography-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/memorial-chorten/sangphor.jpg": {
+  "width": 3024,
+  "height": 4032,
+  "base": "/images/memorial-chorten/sangphor-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/memorial-chorten/seats.jpg": {
+  "width": 3024,
+  "height": 4032,
+  "base": "/images/memorial-chorten/seats-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/murakami/collection.jpg": {
+  "width": 2740,
+  "height": 3654,
+  "base": "/images/murakami/collection-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/network-calls.png": {
+  "width": 945,
+  "height": 903,
+  "base": "/images/network-calls-",
+  "widths": [
+   480,
+   800,
+   945
+  ]
+ },
+ "/images/rajnigandha.png": {
+  "width": 189,
+  "height": 307,
+  "base": "/images/rajnigandha-",
+  "widths": [
+   189
+  ]
+ },
+ "/images/response.png": {
+  "width": 826,
+  "height": 717,
+  "base": "/images/response-",
+  "widths": [
+   480,
+   800,
+   826
+  ]
+ },
+ "/images/siam.jpg": {
+  "width": 680,
+  "height": 906,
+  "base": "/images/siam-",
+  "widths": [
+   480,
+   680
+  ]
+ },
+ "/images/thoughtful-design/is.jpg": {
+  "width": 756,
+  "height": 1008,
+  "base": "/images/thoughtful-design/is-",
+  "widths": [
+   480,
+   756
+  ]
+ },
+ "/images/thoughtful-design/not.jpg": {
+  "width": 3024,
+  "height": 4032,
+  "base": "/images/thoughtful-design/not-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ }
+}

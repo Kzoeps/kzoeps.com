@@ -4,11 +4,13 @@ import '../styles/site.css';
 interface Props {
   title?: string;
   description?: string;
+  preload?: { src: string; srcSet?: string; sizes?: string };
 }
 
 const {
   title,
   description = 'A kzoeps blog',
+  preload,
 } = Astro.props;
 const fullTitle = title ? `${title} | @kzoeps gi zimchu` : '@kzoeps gi zimchu';
 ---
@@ -23,6 +25,11 @@ const fullTitle = title ? `${title} | @kzoeps gi zimchu` : '@kzoeps gi zimchu';
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/pair/dm-serif-display.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/pair/figtree.woff2" crossorigin />
+    <link rel="preconnect" href="https://cdn.bsky.app" crossorigin />
+    <link rel="preconnect" href="https://plc.directory" crossorigin />
+    {preload && <link rel="preload" as="image" href={preload.src} imagesrcset={preload.srcSet} imagesizes={preload.sizes} fetchpriority="high" />}
   </head>
   <body>
     <slot />

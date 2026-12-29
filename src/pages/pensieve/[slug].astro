@@ -30,7 +30,7 @@ import '../../styles/article.css';
 
 <Base title={post.data.title} description={post.data.description ?? post.data.summary}>
   <Crumb href="/pensieve/" label="pensieve" />
-  <article class="post">
+  <main class="post">
     <h1>{post.data.title}</h1>
     <Squiggle />
     {post.data.summary && <p class="lede">{post.data.summary}</p>}
@@ -54,5 +54,5 @@ import '../../styles/article.css';
         {newer && <a class="next" href={`/pensieve/${newer.id}/`}>{newer.data.title} →</a>}
       </nav>
     )}
-  </article>
+  </main>
 </Base>

@@ -6,10 +6,23 @@ Personal site for kzoeps — Astro static site, markdown content, deployed on Ve
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:4321
-pnpm build      # static output in dist/
+pnpm dev        # http://localhost:4321 (predev optimises images + snapshots Currents)
+pnpm build      # static output in dist/ (prebuild + size budget in postbuild)
 pnpm preview    # serve the built site
+pnpm check      # astro check (types)
+pnpm exec lhci autorun  # Lighthouse CI, expects a fresh dist/
 ```
+
+## Lean by default
+
+- **Images**: originals live in `media/images/` (never served). `scripts/optimize-images.mjs` writes right-sized webp variants to `public/images/` plus `src/data/images.json`; `src/lib/rehypeFigures.mjs` turns markdown images into `<figure>` with `srcset`, `sizes`, `width`/`height` and a `<figcaption>`. Page art goes through `astro:assets` as AVIF with a `<link rel="preload" as="image">`.
+- **Currents**: `scripts/currents-cids.mjs` snapshots the save list at build time and copies each thumbnail (480px webp) into `public/currents/`, so the boards load from our origin. Pages still check the network after paint and fall back to `cdn.bsky.app` for saves newer than the build.
+- **Fonts**: only the three used faces ship, preloaded. No external JS; the two board scripts are inline.
+- **Budget**: `scripts/check-budget.mjs` (`postbuild`) fails the build if `dist/` exceeds 16 MB, any single asset exceeds 800 KB, or the site exceeds 60 HTML pages.
+
+## CI
+
+`.github/workflows/ci.yml` runs on push/PR: frozen install → `pnpm check` → `pnpm build` (image optimisation, Currents snapshot, size budget) → `lhci autorun`. `lighthouserc.json` asserts **100** in performance, accessibility, best-practices and SEO (mobile, 3 runs per URL, 7 URLs). Lighthouse reports are uploaded as a workflow artifact.
 
 ## Layout
 

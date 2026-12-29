@@ -7,11 +7,24 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "images": "node scripts/optimize-images.mjs",
+    "prebuild": "node scripts/optimize-images.mjs && node scripts/currents-cids.mjs && node -e \"const fs=require('fs');fs.rmSync('.astro',{recursive:true,force:true});fs.rmSync('node_modules/.astro',{recursive:true,force:true})\"",
+    "predev": "node scripts/optimize-images.mjs && node scripts/currents-cids.mjs",
+    "budget": "node scripts/check-budget.mjs",
+    "postbuild": "node scripts/check-budget.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.4",
     "cookie": "^2.0.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@lhci/cli": "^0.18.0",
+    "lighthouse": "^13.9.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
   }
 }

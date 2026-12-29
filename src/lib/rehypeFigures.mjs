@@ -1,6 +1,20 @@
-// Turn a markdown image into a <figure>. `![alt](/img.jpg "caption")` becomes
-// <figure><img><figcaption>caption</figcaption></figure>; a trailing #small
-// (or any #tag) on the URL becomes an img-<tag> class on the figure.
+// Turn a markdown image into a <figure>, and swap the full-size original for
+// the optimised webp variants written by scripts/optimize-images.mjs:
+//   ![alt](/images/x.jpg "caption")  ->
+//   <figure><img src="...-2000.webp" srcset="..." sizes="..." width height><figcaption>caption</figcaption></figure>
+// A trailing #small (or any #tag) on the URL becomes an img-<tag> class.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Read from the project root: this module can be loaded through Vite's SSR
+// transform, where import.meta.url no longer points at src/lib.
+let manifest = {};
+try {
+  manifest = JSON.parse(readFileSync(join(process.cwd(), 'src/data/images.json'), 'utf8'));
+} catch {
+  // first run before images are generated: leave markdown images untouched
+}
+
 export default function rehypeFigures() {
   return (tree) => {
     const visit = (node) => {
@@ -11,24 +25,35 @@ export default function rehypeFigures() {
           return child;
         }
         const props = child.properties || {};
-        let cls = '';
+        const originalTitle = props.title;
+        let tags = [];
         if (typeof props.src === 'string' && props.src.includes('#')) {
-          const [src, ...tags] = props.src.split('#');
-          props.src = src;
-          cls = tags.map((t) => `img-${t}`).join(' ');
+          [props.src, ...tags] = props.src.split('#');
         }
+        const cls = tags.map((t) => `img-${t}`).join(' ');
+
+        const small = tags.includes('small');
+        const info = manifest[props.src];
+        if (info) {
+          props.src = `${info.base}${info.widths.at(-1)}.webp`;
+          props.srcSet = info.widths.map((w) => `${info.base}${w}.webp ${w}w`).join(', ');
+          props.sizes = small ? '(max-width: 640px) 100vw, 480px' : '(max-width: 900px) 100vw, 1216px';
+          props.width = info.width;
+          props.height = info.height;
+        }
+        props.loading = 'lazy';
+        props.decoding = 'async';
+        delete props.title;
+
         let caption = null;
-        if (props.title) {
+        if (originalTitle) {
           caption = {
             type: 'element',
             tagName: 'figcaption',
             properties: {},
-            children: [{ type: 'text', value: String(props.title) }],
+            children: [{ type: 'text', value: String(originalTitle) }],
           };
-          delete props.title;
         }
-        props.loading = 'lazy';
-        props.decoding = 'async';
         child.properties = props;
         const children = caption ? [child, caption] : [child];
         return {

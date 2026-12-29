@@ -5,7 +5,7 @@ import Squiggle from '../components/Squiggle.astro';
 import cards from '../data/notebook.json';
 
 // deterministic per-card jitter so the wall doesn't reshuffle between builds
-const seeded = (key) => {
+const seeded = (key: string) => {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
   return () => {
@@ -24,12 +24,13 @@ const styled = cards.map((c) => {
   };
 });
 import '../styles/notebook.css';
+import snapshot from '../data/currents.json';
 ---
 
 <Base title="notebook">
   <div class="page">
     <div class="side" id="board" aria-hidden="true"></div>
-    <div class="wrap pane">
+    <main class="wrap pane">
       <Crumb href="/" label="home" />
       <div class="head">
         <h1>notebook</h1>
@@ -46,19 +47,23 @@ import '../styles/notebook.css';
           </article>
         ))}
       </section>
-    </div>
+    </main>
   </div>
 </Base>
 
-<script>
-  // The board reads your Currents saves straight off the network: DID -> PDS from
-  // plc.directory, is.currents.feed.save records from the PDS, image thumbs from
-  // Bluesky's CDN. A reload picks 18 new ones and re-drops them at new angles.
+<script id="currents-data" type="application/json" set:html={JSON.stringify(snapshot.cids)}></script>
+<script is:inline>
+  // The pinboard paints from a build-time snapshot, then re-checks the network
+  // and redraws if the list changed. Images are lazy and low priority so the
+  // text paints (and wins LCP) first.
   const DID = 'did:plc:u7h3dstby64di67bxaotzxcz';
   const COLLECTION = 'is.currents.feed.save';
   const CELLS = 18;
-  const CACHE_KEY = 'currents-cids-v1';
   const board = document.getElementById('board');
+  const snapshot = JSON.parse(document.getElementById('currents-data').textContent || '[]');
+  const local = new Set(snapshot);
+  const srcFor = (cid) => (local.has(cid) ? `/currents/${cid}.webp` : `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`);
+  let shown = '';
 
   const style = (el) => {
     const r = (a, b) => (Math.random() * (b - a) + a).toFixed(2);
@@ -72,6 +77,9 @@ import '../styles/notebook.css';
 
   function draw(cids) {
     if (!cids.length) return;
+    const key = cids.join(',');
+    if (key === shown) return;
+    shown = key;
     const deck = [...cids];
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -84,9 +92,13 @@ import '../styles/notebook.css';
         fig.className = 'clip';
         style(fig);
         const img = new Image();
-        img.src = `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`;
         img.alt = '';
+        img.width = 300;
+        img.height = 400;
+        img.loading = 'lazy';
         img.decoding = 'async';
+        img.fetchPriority = 'low';
+        img.src = srcFor(cid);
         fig.append(img);
         return fig;
       }),
@@ -118,18 +130,6 @@ import '../styles/notebook.css';
     return cids;
   }
 
-  (async () => {
-    try {
-      const cids = await listCids();
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(cids));
-      } catch {}
-      draw(cids);
-    } catch (err) {
-      console.warn('notebook: falling back to cached Currents list —', err);
-      try {
-        draw(JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'));
-      } catch {}
-    }
-  })();
+  draw(snapshot);
+  listCids().then(draw).catch((err) => console.warn('notebook: using snapshot, live list unavailable —', err));
 </script>

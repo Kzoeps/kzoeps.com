@@ -14,7 +14,7 @@ const blur = ['0px', '0px', '0.3px', '0.3px', '0.5px'];
 const styled = dreams.map((text, i) => {
   const indent = indents[Math.floor(rnd() * indents.length)];
   const width = widths[Math.floor(rnd() * widths.length)];
-  const opacity = (0.62 + rnd() * 0.33).toFixed(2);
+  const opacity = (0.72 + rnd() * 0.23).toFixed(2);
   const softness = blur[Math.floor(rnd() * blur.length)];
   return { text, indent, width, opacity, softness, delay: (i * 0.13).toFixed(2) };
 });
@@ -22,7 +22,7 @@ import '../styles/namthar.css';
 ---
 
 <Base title="namthar" description="journey to the subconsciousness">
-  <div class="wrap">
+  <main class="wrap">
     <Crumb href="/" label="home" />
     <h1>namthar</h1>
     <Squiggle />
@@ -37,7 +37,7 @@ import '../styles/namthar.css';
         >{d.text}</p>
       ))}
     </div>
-  </div>
+  </main>
 </Base>
 
 <script>
