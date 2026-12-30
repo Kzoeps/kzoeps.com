@@ -6,18 +6,18 @@ roles:
     logo: hypercerts
     href: https://hypercerts.org
     role: software engineer
-    text: i work on the atproto side of impact funding. lexicons, firehose indexing, relays — the plumbing that makes funding records land somewhere you can actually read them.
+    text: I work as a dev building interoperable funding networks using atproto at hypercerts. buncha words i know but do check it out its a really cool project.
+
+          At hypercerts im mostly working as a general dev trying to build out the infrastructure to make this interoperability easier to plugin like legos
   - name: Gainforest
     logo: gainforest
     href: https://gainforest.app
     role: software engineer
-    text: "same stack, different problem: biodiversity and conservation records on atproto instead of funding records."
-thinking:
+    text: "At gainforest we use the hypercerts stack to make sure communities on the ground doing the actual work of ecological preservation actually get the attention they need. And the tech that they need as well to help document their efforts."
+archive:
   - name: Zimchu
     href: https://zimchu.com
-    tag: live
-    text: thimphu apartment listings all happen on facebook, buried in gunk. zimchu scrapes the groups and pages and puts them somewhere searchable, and you can post your own listing too. looks great on mobile, less so on desktop.
-archive:
+    text: Built a scraper to scrape listings of apartments from facebook and make it structured and easy to filter yknow. Prolly will get back to this with AI.
   - name: Mbox
     text: snap a photo of an mbob transaction, we pull the details and keep the record for you. sunset for now.
   - name: Cert-tainty
