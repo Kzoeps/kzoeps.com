@@ -1,7 +1,7 @@
 ---
 title: namthar
 subtitle: journey to the subconsciousness
-intro: dreams i remembered long enough to write down before they left. no dates, no order — they arrive when they want, so i keep them like this.
+intro: dreams i remembered to jot down before they faded into oblivion again
 ---
 - Tashi Dorji Case Visualization
 - Metal structure & maatsi tangni, attaching those white flowers to the cup
