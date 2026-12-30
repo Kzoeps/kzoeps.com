@@ -32,12 +32,20 @@ async function fetchThumb(cid) {
   const tmp = join(THUMBS, `${cid}.src`);
   try {
     // node's fetch can't reach cdn.bsky.app from every network; curl works
-    const url = `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`;
-    const { stdout } = await exec('curl', ['-sSL', '-m', '20', '-o', tmp, '-w', '%{http_code}', url]);
-    if (stdout.trim() !== '200') throw new Error(`http ${stdout.trim()}`);
+    // feed_fullsize, not feed_thumbnail: the thumbnail caps the long side at
+    // 1000px, so portrait saves came out ~500-670px wide and looked mushy on
+    // hi-dpi screens once scaled. Fullsize gives the real resolution to
+    // downscale from; retry once on a slow/timeout response.
+    const url = `https://cdn.bsky.app/img/feed_fullsize/plain/${DID}/${cid}@webp`;
+    let ok = false;
+    for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+      const { stdout } = await exec('curl', ['-sSL', '-m', '90', '-o', tmp, '-w', '%{http_code}', url]);
+      ok = stdout.trim() === '200';
+    }
+    if (!ok) throw new Error('http failed');
     const buf = await readFileBuf(tmp);
     for (const [i, w] of THUMB_WIDTHS.entries()) {
-      const webp = await sharp(buf).resize({ width: w, withoutEnlargement: true }).webp({ quality: w <= 480 ? 64 : w <= 720 ? 62 : 60, effort: 4 }).toBuffer();
+      const webp = await sharp(buf).resize({ width: w, withoutEnlargement: true }).webp({ quality: w <= 480 ? 66 : w <= 720 ? 66 : 64, effort: 4 }).toBuffer();
       await writeFile(outs[i], webp);
     }
     return true;

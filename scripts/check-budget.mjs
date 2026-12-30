@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const DIST = 'dist';
 const LIMITS = {
-  totalMB: 28,
+  totalMB: 32,
   largestAssetKB: 800,
   htmlFiles: 60,
 };
