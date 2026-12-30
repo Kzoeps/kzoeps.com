@@ -106,7 +106,7 @@ import snapshot from '../data/currents.json';
   const snapshot = JSON.parse(document.getElementById('currents-data').textContent || '[]');
   const local = new Set(snapshot);
   const srcFor = (cid) => (local.has(cid) ? `/currents/${cid}-720.webp` : `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`);
-  const setFor = (cid) => (local.has(cid) ? `/currents/${cid}-480.webp 480w, /currents/${cid}-720.webp 720w` : null);
+  const setFor = (cid) => (local.has(cid) ? `/currents/${cid}-480.webp 480w, /currents/${cid}-720.webp 720w, /currents/${cid}-960.webp 960w` : null);
   let shown = '';
 
   const style = (el) => {

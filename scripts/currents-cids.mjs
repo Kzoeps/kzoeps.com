@@ -16,7 +16,7 @@ const DID = 'did:plc:u7h3dstby64di67bxaotzxcz';
 const COLLECTION = 'is.currents.feed.save';
 const OUT = 'src/data/currents.json';
 const THUMBS = 'public/currents';
-const THUMB_WIDTHS = [480, 720];
+const THUMB_WIDTHS = [480, 720, 960];
 
 async function fetchJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
@@ -37,7 +37,7 @@ async function fetchThumb(cid) {
     if (stdout.trim() !== '200') throw new Error(`http ${stdout.trim()}`);
     const buf = await readFileBuf(tmp);
     for (const [i, w] of THUMB_WIDTHS.entries()) {
-      const webp = await sharp(buf).resize({ width: w, withoutEnlargement: true }).webp({ quality: w <= 480 ? 64 : 60, effort: 4 }).toBuffer();
+      const webp = await sharp(buf).resize({ width: w, withoutEnlargement: true }).webp({ quality: w <= 480 ? 64 : w <= 720 ? 62 : 60, effort: 4 }).toBuffer();
       await writeFile(outs[i], webp);
     }
     return true;

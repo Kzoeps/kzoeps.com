@@ -38,12 +38,15 @@ const { Content } = await render(entry);
   // for LCP and never shift the column as they load.
   const DID = 'did:plc:u7h3dstby64di67bxaotzxcz';
   const COLLECTION = 'is.currents.feed.save';
-  const PER_COL = 2;
+  const PER_COL = 6;
+  // px per second per column; the loop duration is derived from the track height
+  // so the drift feels the same on a phone and on a wide screen.
+  const SPEEDS = [26, 19];
   const art = document.getElementById('art');
   const snapshot = JSON.parse(document.getElementById('currents-data').textContent || '[]');
   const local = new Set(snapshot);
   const srcFor = (cid) => (local.has(cid) ? `/currents/${cid}-720.webp` : `https://cdn.bsky.app/img/feed_thumbnail/plain/${DID}/${cid}@webp`);
-  const setFor = (cid) => (local.has(cid) ? `/currents/${cid}-480.webp 480w, /currents/${cid}-720.webp 720w` : null);
+  const setFor = (cid) => (local.has(cid) ? `/currents/${cid}-480.webp 480w, /currents/${cid}-720.webp 720w, /currents/${cid}-960.webp 960w` : null);
   let shown = '';
 
   const shuffle = (list) => {
@@ -63,12 +66,11 @@ const { Content } = await render(entry);
     art.className = 'board';
     const picks = shuffle(cids).slice(0, PER_COL * 2);
     art.replaceChildren(
-      ...[90, 130].map((seconds, c) => {
+      ...SPEEDS.map((speed, c) => {
         const col = document.createElement('div');
         col.className = 'col';
         const track = document.createElement('div');
         track.className = 'track';
-        track.style.setProperty('--dur', `${seconds}s`);
         track.style.animationDelay = `-${c * 11}s`;
         const set = picks.slice(c * PER_COL, (c + 1) * PER_COL);
         [...set, ...set].forEach((cid) => {
@@ -92,6 +94,13 @@ const { Content } = await render(entry);
         return col;
       }),
     );
+    // Tiles have fixed aspect ratios, so the track height is known before the
+    // images load. Measure once it is in the DOM and derive the loop duration
+    // from it, keeping the drift speed constant across screen sizes.
+    for (const [c, track] of [...art.querySelectorAll('.track')].entries()) {
+      const setHeight = track.scrollHeight / 2;
+      if (setHeight > 0) track.style.setProperty('--dur', `${(setHeight / SPEEDS[c]).toFixed(1)}s`);
+    }
   }
 
   async function pdsFor(did) {
