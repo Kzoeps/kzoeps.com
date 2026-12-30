@@ -19,4 +19,45 @@ const pensieve = defineCollection({
   }).passthrough(),
 });
 
-export const collections = { pensieve };
+const nowItem = z.object({
+  name: z.string(),
+  text: z.string(),
+  href: z.url().optional(),
+  tag: z.string().optional(),
+});
+
+const now = defineCollection({
+  loader: glob({ pattern: 'now.md', base: './content' }),
+  schema: z.object({
+    title: z.string(),
+    intro: z.string(),
+    roles: z.array(
+      z.object({
+        name: z.string(),
+        logo: z.string(),
+        role: z.string(),
+        text: z.string(),
+        href: z.url().optional(),
+      }),
+    ),
+    thinking: z.array(nowItem).default([]),
+    archive: z.array(nowItem).default([]),
+  }),
+});
+
+const home = defineCollection({
+  loader: glob({ pattern: 'home.md', base: './content' }),
+  schema: z.object({ title: z.string() }),
+});
+
+const notebook = defineCollection({
+  loader: glob({ pattern: 'notebook.md', base: './content' }),
+  schema: z.object({ title: z.string(), intro: z.string() }),
+});
+
+const namthar = defineCollection({
+  loader: glob({ pattern: 'namthar.md', base: './content' }),
+  schema: z.object({ title: z.string(), subtitle: z.string(), intro: z.string() }),
+});
+
+export const collections = { pensieve, now, home, notebook, namthar };

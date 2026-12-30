@@ -33,7 +33,12 @@ pnpm exec lhci autorun  # Lighthouse CI, expects a fresh dist/
 
 ## Layout
 
-- `content/pensieve/*.md` — blog posts (title, summary, date, tags, etc. in front matter). New post = new `.md` file.
+- `content/*.md` — every page's words live here, templates just render them:
+  - `content/pensieve/*.md` — blog posts (title, summary, date, tags, etc. in front matter). New post = new `.md` file.
+  - `content/home.md` — front page title + intro paragraphs (markdown).
+  - `content/now.md` — "what i'm up to": title, intro, and `roles` / `thinking` / `archive` lists in front matter. Empty `thinking` drops that section.
+  - `content/notebook.md` — title + intro in front matter; body is the clipping list: blank-line separated blocks of `[Name](url)` then the note on the next line(s).
+  - `content/namthar.md` — title, subtitle, intro in front matter; body is one `- dream` per bullet.
 - `src/pages/` — one file per page:
   - `index.astro` — front page, the drifting Currents board
   - `pensieve/index.astro` — post list

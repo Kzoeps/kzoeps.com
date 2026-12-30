@@ -1,8 +1,39 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Crumb from '../components/Crumb.astro';
 import Squiggle from '../components/Squiggle.astro';
-import cards from '../data/notebook.json';
+
+
+const entry = await getEntry('notebook', 'notebook');
+if (!entry) throw new Error('content/notebook.md is missing');
+
+// The body is the same plain list the old site used: blank-line separated
+// blocks, `[Title](url)` then the note on the next line(s).
+const parseEntries = (body: string) => {
+  return body
+    .trim()
+    .split(/\n\s*\n/)
+    .filter((b) => b.trim())
+    .map((block) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      const m = lines[0].match(/^\[([^\]]+)\]\(([^)]+)\)\s*\\?$/);
+      if (!m) throw new Error(`notebook: entry needs "[title](url)" on its first line — got: ${lines[0]}`);
+      const title = m[1];
+      const url = m[2];
+      const domain = url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+      const note = lines
+        .slice(1)
+        .join(' ')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return { title, url, domain, note };
+    });
+};
+
+const cards = parseEntries(entry.body ?? '');
 
 // deterministic per-card jitter so the wall doesn't reshuffle between builds
 const seeded = (key: string) => {
@@ -27,16 +58,16 @@ import '../styles/notebook.css';
 import snapshot from '../data/currents.json';
 ---
 
-<Base title="notebook">
+<Base title={entry.data.title}>
   <div class="page">
     <div class="side" id="board" aria-hidden="true"></div>
     <main class="wrap pane">
       <Crumb href="/" label="home" />
       <div class="head">
-        <h1>notebook</h1>
+        <h1>{entry.data.title}</h1>
       </div>
       <Squiggle />
-      <p class="intro">things i find interesting or cool, clipped off the internet and left here so i don't lose them. people, sites, rabbit holes — no theme, whatever caught my eye.</p>
+      <p class="intro">things i find interesting or cool, clipped off the internet and left here so i don't lose them.</p>
 
       <section class="clippings">
         {styled.map((c) => (

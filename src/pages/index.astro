@@ -1,19 +1,22 @@
 ---
+import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Squiggle from '../components/Squiggle.astro';
 import '../styles/home.css';
 import snapshot from '../data/currents.json';
+
+const entry = await getEntry('home', 'home');
+if (!entry) throw new Error('content/home.md is missing');
+const { Content } = await render(entry);
 ---
 
 <Base>
   <div class="page">
     <div id="art" class="board" aria-hidden="true"></div>
     <main class="pane home">
-      <h1>kuzu kuzu wai!</h1>
+      <h1>{entry.data.title}</h1>
       <Squiggle />
-      <p>Zoepa is a 24-year-old software developer from Bhutan who is currently trying to find his footing as he graduates from college this May. Combined with a mix of laziness and a longing for home, he is moving back to try and find a life at home. Will he succeed or fail? We shall find out in the coming 2 years.</p>
-      <p>Aside from technology, he loves yapping about things he knows and doesn't, especially anything related to Bhutan. You can find him usually at mama's talking about Bhutan's economics, the future, and the music scene.</p>
-      <p>You can check out my blogs <a href="https://kzoeps.substack.com" target="_blank" rel="noopener noreferrer">on substack</a> or read some musings <a href="/pensieve/">in the pensieve</a></p>
+      <Content />
       <nav aria-label="Main">
         <a href="/pensieve/">pensieve</a>
         <a href="/now/">now</a>

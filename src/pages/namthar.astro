@@ -1,8 +1,21 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Crumb from '../components/Crumb.astro';
 import Squiggle from '../components/Squiggle.astro';
-import dreams from '../data/namthar.json';
+
+
+const entry = await getEntry('namthar', 'namthar');
+if (!entry) throw new Error('content/namthar.md is missing');
+
+// Body is a plain markdown bullet list; continuation lines join their bullet.
+const dreams: string[] = [];
+for (const line of (entry.body ?? '').split('\n')) {
+  const t = line.trim();
+  if (!t) continue;
+  if (t.startsWith('- ')) dreams.push(t.slice(2).trim());
+  else if (dreams.length) dreams[dreams.length - 1] += ' ' + t;
+}
 
 // Each fragment gets its own indent, width, opacity and softness, fixed at build
 // time so the page looks dropped rather than generated.
@@ -21,13 +34,13 @@ const styled = dreams.map((text, i) => {
 import '../styles/namthar.css';
 ---
 
-<Base title="namthar" description="journey to the subconsciousness">
+<Base title={entry.data.title} description={entry.data.subtitle}>
   <main class="wrap">
     <Crumb href="/" label="home" />
-    <h1>namthar</h1>
+    <h1>{entry.data.title}</h1>
     <Squiggle />
-    <p class="sub">journey to the subconsciousness</p>
-    <p class="intro">dreams i remembered long enough to write down before they left. no dates, no order — they arrive when they want, so i keep them like this.</p>
+    <p class="sub">{entry.data.subtitle}</p>
+    <p class="intro">{entry.data.intro}</p>
 
     <div class="dreams">
       {styled.map((d) => (
