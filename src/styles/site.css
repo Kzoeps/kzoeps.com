@@ -56,7 +56,7 @@ h1 {
 
 @media (max-width: 900px) {
   .page { grid-template-columns: 1fr; }
-  .side { position: static; height: 62vh; }
+  .side { position: relative; height: 62vh; }
   .pane { padding: 2.5rem 1.5rem 4rem; }
 }
 

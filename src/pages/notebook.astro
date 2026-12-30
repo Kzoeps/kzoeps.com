@@ -42,7 +42,7 @@ import snapshot from '../data/currents.json';
         {styled.map((c) => (
           <article class="card" style={`--r:${c.tilt}deg;--s:${c.size}rem;--d:${c.shift}rem`}>
             <p class="domain">{c.domain}</p>
-            <h2><a href={c.url}>{c.title} ↗</a></h2>
+            <h2><a href={c.url} target="_blank" rel="noopener noreferrer">{c.title} ↗</a></h2>
             <p class="note" set:html={c.note} />
           </article>
         ))}

@@ -15,11 +15,25 @@ try {
   // first run before images are generated: leave markdown images untouched
 }
 
+function isExternal(href) {
+  return typeof href === 'string' && /^https?:\/\//i.test(href);
+}
+
 export default function rehypeFigures() {
   return (tree) => {
     const visit = (node) => {
       if (!node.children) return;
       node.children = node.children.map((child) => {
+        if (child.type === 'element' && child.tagName === 'a') {
+          const props = child.properties || {};
+          if (isExternal(props.href)) {
+            props.target = '_blank';
+            props.rel = ['noopener', 'noreferrer'];
+            child.properties = props;
+          }
+          visit(child);
+          return child;
+        }
         if (child.type !== 'element' || child.tagName !== 'img') {
           visit(child);
           return child;
