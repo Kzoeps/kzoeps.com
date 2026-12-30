@@ -6,3 +6,4 @@ public/currents/
 public/images/
 .lighthouseci/
 .env
+.vercel
