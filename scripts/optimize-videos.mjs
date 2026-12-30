@@ -1,7 +1,6 @@
-// Transcodes the originals in media/videos into web-ready mp4 (+ webm when
-// ffmpeg supports it) plus a poster frame, all under public/videos, and writes
-// src/data/videos.json so markdown images pointing at those paths render as
-// <figure><video><figcaption>.
+// Transcodes the originals in media/videos into web-ready h264 mp4 plus a
+// poster frame under public/videos, and writes src/data/videos.json so markdown
+// images pointing at those paths render as <figure><video><figcaption>.
 //
 // Needs ffmpeg on PATH for new/changed clips. Generated files in public/videos
 // are meant to be committed so hosts without ffmpeg (Vercel builders) can just
@@ -16,7 +15,7 @@ const SRC = 'media/videos';
 const OUT = 'public/videos';
 const MANIFEST = 'src/data/videos.json';
 const EXT = /\.(mp4|mov|m4v|webm|mkv)$/i;
-const MAX_WIDTH = 1600;
+const MAX_EDGE = 1280;
 
 const exists = (p) => access(p).then(() => true, () => false);
 
@@ -57,7 +56,6 @@ for await (const file of walk(SRC)) {
 
   const base = join(outDir, name);
   const mp4 = `${base}.mp4`;
-  const webm = `${base}.webm`;
   const poster = `${base}.jpg`;
 
   const fresh =
@@ -76,13 +74,14 @@ for await (const file of walk(SRC)) {
     ]);
     const probe = JSON.parse(probeOut);
     const stream = probe.streams?.[0] ?? {};
-    const rot = Math.abs(Number(stream.stream_side_data?.[0]?.rotation ?? 0)) % 180;
+    const rot = Math.abs(Number(stream.side_data_list?.[0]?.rotation ?? 0)) % 180;
     let w = Number(stream.width) || 1280;
     let h = Number(stream.height) || 720;
     if (rot === 90) [w, h] = [h, w];
-    outWidth = Math.min(MAX_WIDTH, w);
-    width = outWidth;
-    height = Math.round((h / w) * outWidth / 2) * 2;
+    // long edge capped at 1280, both dimensions even for yuv420p
+    const scale = Math.min(1, MAX_EDGE / Math.max(w, h));
+    width = Math.round((w * scale) / 2) * 2;
+    height = Math.round((h * scale) / 2) * 2;
   }
 
   if (fresh) {
@@ -94,44 +93,29 @@ for await (const file of walk(SRC)) {
   } else {
     await mkdir(outDir, { recursive: true });
 
-    // h264 mp4: universally playable, faststart for progressive load
+    // h264 mp4: universally playable, faststart for progressive load.
+    // CRF 28 at 1280px keeps a phone clip around 1-3 MB for a few seconds.
     await exec('ffmpeg', [
       '-y', '-loglevel', 'error', '-i', file,
-      '-vf', `scale=${outWidth}:-2:flags=lanczos`,
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-profile:v', 'high',
+      '-vf', `scale=${width}:${height}:flags=lanczos`,
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-profile:v', 'high',
       '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-      '-c:a', 'aac', '-b:a', '128k', '-ac', '2',
+      '-c:a', 'aac', '-b:a', '96k', '-ac', '2',
       mp4,
     ]);
 
     // poster frame one second in (falls back to the first frame for short clips)
     await exec('ffmpeg', [
       '-y', '-loglevel', 'error', '-ss', '1', '-i', file,
-      '-frames:v', '1', '-vf', `scale=${outWidth}:-2:flags=lanczos`,
+      '-frames:v', '1', '-vf', `scale=${width}:${height}:flags=lanczos`,
       '-q:v', '3', poster,
     ]);
-
-    // vp9 webm as a smaller alternative where it's cheap to make
-    let hasWebm = false;
-    try {
-      await exec('ffmpeg', [
-        '-y', '-loglevel', 'error', '-i', file,
-        '-vf', `scale=${outWidth}:-2:flags=lanczos`,
-        '-c:v', 'libvpx-vp9', '-crf', '34', '-b:v', '0', '-row-mt', '1', '-cpu-used', '2',
-        '-c:a', 'libopus', '-b:a', '96k',
-        webm,
-      ]);
-      hasWebm = true;
-    } catch {
-      hasWebm = false;
-    }
 
     built++;
   }
 
   manifest[key] = {
     mp4: `/videos/${dir ? dir + '/' : ''}${name}.mp4`,
-    webm: (await exists(webm)) ? `/videos/${dir ? dir + '/' : ''}${name}.webm` : undefined,
     poster: `/videos/${dir ? dir + '/' : ''}${name}.jpg`,
     width,
     height,

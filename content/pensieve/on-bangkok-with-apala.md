@@ -19,11 +19,17 @@ Of course bro has flaws, characteristics I'm glad I didn't inherit. But back hom
 
 So going to Bangkok with Apala, I saw a side that was different from the usual image of him. A side of him which I pitied and sympathized with. I saw him for the first time being unable to navigate himself. Him having to rely on his two sons to do anything, go anywhere, and to basically become like a small kid that has to have his parents with him to make sure he doesn't get lost.
 
+![zoepa and apala at the airport](/images/bangkok/airport-tarmac.jpg "at the airport, on the way out")
+
 I think for the first time I saw this great wall crumbling.
 
 Bro had been in Bangkok 40 years ago. He thought it would still be the same. That the pace of progress prolly had been a lot slower than what it was. I saw him reminiscing about his times with his friends then. How it was completely opposite to his expectation of him being able to navigate these spaces on his own. But coming to terms with the fact that the world had moved so far ahead technologically, and that he didn't have the skills or the know-how to navigate in this space. The sense of a lost kid just following me and my brother from the back, marvelled by the pace of progress in Bangkok and the sheer size of the crowd in this space.
 
+![walking down a bangkok street behind apala and my brother](/videos/bangkok/walking.mp4 "the walk down the street, from behind")
+
 It brought out this sense of melancholy in me which I usually always get at the airport. When I see an older couple, usually Asian, trying to navigate through to their destination. Getting lost in this new technological world, where people who know how to navigate it don't have the patience nor the time to help them navigate through it. And how, as they struggle here and there, it evokes in me this great sense of sympathy and sadness.
+
+![apala and my brother on the plane](/images/bangkok/plane-window.jpg "in the air")
 
 Whenever I saw these scenarios I always got reminded of my parents. How they would also be as lost as these older people, lost and unable to navigate in processes that are meant to be efficient, with no time for personal help. Seeing this first hand with my apala was sadge.
 
@@ -37,7 +43,13 @@ Coupled with how there were things he wanted to do, but he had to do it with us 
 
 But overall, at the same time, I was so happy when he was genuinely enjoying it. When he was marvelled and fascinated throughout the trip. Finding out how he loves to travel on boats and just take rides and sightsee. The marvel with the skywalk, and how he was fascinated with the architecture, and his funny takes on how this building must pay for the insurance of surrounding buildings in case of an earthquake. How his love for seafood isn't really seafood but more for prawns.
 
+![apala and my brother on a boat](/images/bangkok/boat.jpg "out on the boat")
+
+![apala sitting on the glass skywalk floor looking down](/images/bangkok/skywalk-floor.jpg "the skywalk")
+
 And then when we got to the room again and I just ventured out on my own, or when me and my brother would grab a few drinks at night to just chill and talk as brothers. How he had to stay in the hotel or close by because he relied on us. It just felt really heavy, and it triggered in me the sense of how this guy has aged. How this great wall had become so small in a world where progress had left some of the older generation behind.
+
+![apala and my brother looking out the hotel window at bangkok](/images/bangkok/hotel-window.jpg "the hotel window")
 
 I would think at times, woww, this must've been what it was like when the two of them (pala and amla) took the four of us siblings on trips, and how it was prolly a lot more annoying. Of having to constantly watch over us, of not having their own space to do their own things. Of having to navigate new and different spaces for the first time as well, and having to guide people when they were foreigners to the landscape itself.
 
@@ -45,8 +57,12 @@ I don't know where I got this quote  from, but I think most people have already 
 
 And having all of these realizations, and then just a mix of all emotions. Of happiness, sadness, annoyance, sappiness, exhaustion and everything in between. And then at the end just realizing he is getting older by the day. And as he does so, also getting more childlike in some of his behaviours. And just wishing so hard that you could freeze this moment of time. To make him not age any further.
 
+![apala sitting beside a giant sleeping dog sculpture](/images/bangkok/giant-dog.jpg "the sleeping dog")
+
 Feeling all of this, and then getting that same sense of dread I get when everything is peaceful. I'm really happy right now, my family is happy and healthy, and I'm surrounded by lovely friends and financially doing well as well. And just this sense of dread that you wish you could have these times go on forever, and being scared of what the future might hold. Of being scared of death and ageing. Coming to terms with the fact that Apa is old now and there might be health complications in the future, and just imagining it, and then being scared of it, and trying to stuff those thoughts into a corner of my mind.
 
 The title is a misnomer. This is a reflection on seeing my apa age, on a trip with him, and the thoughts that got evoked when I was with him.
 
 I'm glad that throughout the trip I had my brother with me so we could share the load of navigating. And that I know if it was just the two of us, I would be annoyed at times and that behaviour would seep out. Fortunately, because we had the two of us sharing it, I don't think we ever really showed it or it got out.
+
+![the three of us on the mahanakhon rooftop](/images/bangkok/rooftop.jpg "the three of us, up top")

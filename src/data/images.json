@@ -1,4 +1,81 @@
 {
+ "/images/bangkok/airport-tarmac.jpg": {
+  "width": 2268,
+  "height": 4032,
+  "base": "/images/bangkok/airport-tarmac-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/bangkok/boat.jpg": {
+  "width": 2160,
+  "height": 3840,
+  "base": "/images/bangkok/boat-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/bangkok/giant-dog.jpg": {
+  "width": 2160,
+  "height": 3840,
+  "base": "/images/bangkok/giant-dog-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/bangkok/hotel-window.jpg": {
+  "width": 3840,
+  "height": 2160,
+  "base": "/images/bangkok/hotel-window-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/bangkok/plane-window.jpg": {
+  "width": 2268,
+  "height": 4032,
+  "base": "/images/bangkok/plane-window-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/bangkok/rooftop.jpg": {
+  "width": 2160,
+  "height": 3840,
+  "base": "/images/bangkok/rooftop-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
+ "/images/bangkok/skywalk-floor.jpg": {
+  "width": 2160,
+  "height": 3840,
+  "base": "/images/bangkok/skywalk-floor-",
+  "widths": [
+   480,
+   800,
+   1200,
+   2000
+  ]
+ },
  "/images/feed-api.png": {
   "width": 1828,
   "height": 784,

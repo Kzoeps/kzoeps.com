@@ -52,7 +52,7 @@ pnpm exec lhci autorun  # Lighthouse CI, expects a fresh dist/
 - `src/data/` — `notebook.json` (notebook entries), `namthar.json` (dream list).
 - `public/images/`, `public/fonts/` — static assets referenced by markdown and pages.
 - `src/lib/rehypeFigures.mjs` — turns markdown `![alt](/image "caption")` into `<figure><img><figcaption>`; `#small` on the URL gives the figure an `img-small` class. The same syntax with a video path renders a `<figure><video>`.
-- `media/videos/` — video originals (e.g. `media/videos/bangkok/clip.mp4`). `scripts/optimize-videos.mjs` (prebuild) transcodes to h264 mp4 (+ vp9 webm), grabs a poster frame and writes `src/data/videos.json`. Generated files in `public/videos/` are committed so hosts without ffmpeg can serve them. In markdown:
+- `media/videos/` — video originals (e.g. `media/videos/bangkok/clip.mp4`). `scripts/optimize-videos.mjs` (prebuild) transcodes to h264 mp4 (long edge ≤1280, CRF 28), grabs a poster frame and writes `src/data/videos.json`. Generated files in `public/videos/` are committed so hosts without ffmpeg can serve them. In markdown:
 
   ```md
   ![alt text](/videos/bangkok/clip.mp4 "caption under the video")

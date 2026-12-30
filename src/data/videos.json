@@ -1,1 +1,8 @@
-{}
+{
+ "/videos/bangkok/walking.mp4": {
+  "mp4": "/videos/bangkok/walking.mp4",
+  "poster": "/videos/bangkok/walking.jpg",
+  "width": 720,
+  "height": 1280
+ }
+}

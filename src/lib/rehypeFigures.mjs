@@ -69,7 +69,6 @@ export default function rehypeFigures() {
           };
           const autoplay = tags.includes('autoplay');
           const sources = [];
-          if (meta.webm) sources.push({ type: 'element', tagName: 'source', properties: { src: meta.webm, type: 'video/webm' }, children: [] });
           if (meta.mp4) sources.push({ type: 'element', tagName: 'source', properties: { src: meta.mp4, type: 'video/mp4' }, children: [] });
           const videoProps = {
             controls: !autoplay,
