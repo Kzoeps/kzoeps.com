@@ -2,6 +2,9 @@
 title: notebook
 intro: things i find interesting or cool, clipped off the internet and left here so i don't lose them. people, sites, rabbit holes — no theme, whatever caught my eye.
 ---
+[Ornaments](https://trilobite66.github.io/ornaments/)
+Sangays website, i love it and it inspired the current redesign of kzoeps.com
+
 [Sabukaru](https://sabukaru.online/)\
 Found it while trying to search up Makko and info on him
 
