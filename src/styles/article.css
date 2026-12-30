@@ -19,3 +19,16 @@
 .siblings a{color:var(--soft);text-decoration:none}
 .siblings a:hover{color:var(--accent)}
 .siblings .next{margin-left:auto;text-align:right}
+
+/* Video figures (markdown images that point at a clip). Aspect ratio comes from
+   the manifest's width/height, so nothing shifts while the poster loads. */
+.body figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 88vh;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: var(--paper-dim);
+  object-fit: contain;
+}

@@ -15,6 +15,15 @@ try {
   // first run before images are generated: leave markdown images untouched
 }
 
+let videoManifest = {};
+try {
+  videoManifest = JSON.parse(readFileSync(join(process.cwd(), 'src/data/videos.json'), 'utf8'));
+} catch {
+  // no videos yet
+}
+
+const VIDEO_EXT = /\.(mp4|mov|m4v|webm|mkv)$/i;
+
 function isExternal(href) {
   return typeof href === 'string' && /^https?:\/\//i.test(href);
 }
@@ -47,6 +56,55 @@ export default function rehypeFigures() {
         const cls = tags.map((t) => `img-${t}`).join(' ');
 
         const small = tags.includes('small');
+
+        // Video: ![alt](/videos/<slug>/clip.mp4 "caption")
+        // #small narrows the figure; #autoplay plays muted on loop (no controls).
+        const video = videoManifest[props.src];
+        if (video || (typeof props.src === 'string' && VIDEO_EXT.test(props.src))) {
+          const meta = video ?? {
+            mp4: props.src,
+            poster: props.src.replace(VIDEO_EXT, '.jpg'),
+            width: 1280,
+            height: 720,
+          };
+          const autoplay = tags.includes('autoplay');
+          const sources = [];
+          if (meta.webm) sources.push({ type: 'element', tagName: 'source', properties: { src: meta.webm, type: 'video/webm' }, children: [] });
+          if (meta.mp4) sources.push({ type: 'element', tagName: 'source', properties: { src: meta.mp4, type: 'video/mp4' }, children: [] });
+          const videoProps = {
+            controls: !autoplay,
+            preload: autoplay ? 'auto' : 'metadata',
+            poster: meta.poster,
+            width: meta.width,
+            height: meta.height,
+            playsInline: true,
+          };
+          if (autoplay) {
+            videoProps.autoplay = true;
+            videoProps.loop = true;
+            videoProps.muted = true;
+          }
+          let caption = null;
+          if (originalTitle) {
+            caption = {
+              type: 'element',
+              tagName: 'figcaption',
+              properties: {},
+              children: [{ type: 'text', value: String(originalTitle) }],
+            };
+          }
+          delete props.title;
+          return {
+            type: 'element',
+            tagName: 'figure',
+            properties: cls ? { className: [cls] } : {},
+            children: [
+              { type: 'element', tagName: 'video', properties: videoProps, children: sources },
+              ...(caption ? [caption] : []),
+            ],
+          };
+        }
+
         const info = manifest[props.src];
         if (info) {
           props.src = `${info.base}${info.widths.at(-1)}.webp`;

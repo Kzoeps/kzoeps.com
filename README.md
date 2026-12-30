@@ -51,7 +51,14 @@ pnpm exec lhci autorun  # Lighthouse CI, expects a fresh dist/
 - `src/styles/` — `site.css` is the shared shell (tokens, type, crumb, 50/50 split); each page imports its own stylesheet on top.
 - `src/data/` — `notebook.json` (notebook entries), `namthar.json` (dream list).
 - `public/images/`, `public/fonts/` — static assets referenced by markdown and pages.
-- `src/lib/rehypeFigures.mjs` — turns markdown `![alt](/image "caption")` into `<figure><img><figcaption>`; `#small` on the URL gives the figure an `img-small` class.
+- `src/lib/rehypeFigures.mjs` — turns markdown `![alt](/image "caption")` into `<figure><img><figcaption>`; `#small` on the URL gives the figure an `img-small` class. The same syntax with a video path renders a `<figure><video>`.
+- `media/videos/` — video originals (e.g. `media/videos/bangkok/clip.mp4`). `scripts/optimize-videos.mjs` (prebuild) transcodes to h264 mp4 (+ vp9 webm), grabs a poster frame and writes `src/data/videos.json`. Generated files in `public/videos/` are committed so hosts without ffmpeg can serve them. In markdown:
+
+  ```md
+  ![alt text](/videos/bangkok/clip.mp4 "caption under the video")
+  ![looping](/videos/bangkok/clip.mp4#autoplay#small "muted loop, narrow")
+  ```
+  Plain = controls + poster + metadata preload; `#autoplay` = muted, looping, no controls; `#small` = narrow figure. Needs `ffmpeg`/`ffprobe` on PATH when a clip is new or changed.
 
 ## The Currents board
 

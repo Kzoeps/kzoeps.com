@@ -9,8 +9,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "images": "node scripts/optimize-images.mjs",
-    "prebuild": "node scripts/optimize-images.mjs && node scripts/currents-cids.mjs && node -e \"const fs=require('fs');fs.rmSync('.astro',{recursive:true,force:true});fs.rmSync('node_modules/.astro',{recursive:true,force:true})\"",
-    "predev": "node scripts/optimize-images.mjs && node scripts/currents-cids.mjs",
+    "prebuild": "node scripts/optimize-images.mjs && node scripts/optimize-videos.mjs && node scripts/currents-cids.mjs && node -e \"const fs=require('fs');fs.rmSync('.astro',{recursive:true,force:true});fs.rmSync('node_modules/.astro',{recursive:true,force:true})\"",
+    "predev": "node scripts/optimize-images.mjs && node scripts/optimize-videos.mjs && node scripts/currents-cids.mjs",
     "budget": "node scripts/check-budget.mjs",
     "postbuild": "node scripts/check-budget.mjs"
   },
